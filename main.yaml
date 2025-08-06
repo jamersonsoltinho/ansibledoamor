@@ -1,0 +1,472 @@
+---
+- name: Install Apache 2.4 Php 7.3
+  hosts: all
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Installing epel-release
+      dnf:
+        name:
+          - epel-release
+
+    - name: install module php 7.3
+      command: dnf module -y install php:7.3
+
+    - name: Installing php
+      dnf:
+        name:
+          - httpd
+          - mod_ssl
+          - gcc
+          - libffi-devel
+          - openssl-devel
+          - php
+          - php-common
+          - php-cli
+          - php-gd          
+          - php-curl
+          - php-mysqlnd
+          - php-fpm
+          - php-mbstring
+          - php-process
+          - php-xml
+          - php-zip          
+          - php-json
+          - php-pdo
+          - php-bcmath
+          - php-devel
+          - php-pear
+          - php-intl
+          - php-ldap          
+          - php-odbc          
+          - php-pear-Date
+          - php-soap
+          - php-xmlrpc
+          - libgearman-devel
+          - libsodium-devel
+          - libmcrypt-devel
+          - gearmand
+        state: latest
+
+    - name: Install pecl/memcache-4.0.5.2
+      pear:
+        name: pecl/memcache-4.0.5.2
+        state: present
+    - name: Install pecl/gearman-2.1.0
+      pear:
+        name: pecl/gearman-2.1.0
+        state: present
+    - name: Install pecl/igbinary-3.2.6
+      pear:
+        name: pecl/igbinary-3.2.6
+        state: present
+    - name: Install pecl/libsodium
+      pear:
+        name: pecl/libsodium
+        state: present
+    - name: Install pecl/uploadprogress-2.0.2
+      pear:
+        name: pecl/uploadprogress-2.0.2
+        state: present
+    - name: Install pecl/mcrypt-1.0.4
+      pear:
+        name: pecl/mcrypt-1.0.4
+        state: present
+    - name: Install pecl/timezonedb-2021.1
+      pear:
+        name: pecl/timezonedb-2021.1
+        state: present
+
+    - name: Update PHP.INI include_path
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: include_path
+        value: "/opt/infra/infra_php"     
+    - name: Update PHP.INI default_charset
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: default_charset
+        value: "ISO-8859-1"                       
+    - name: Update PHP.INI short_open_tag
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: short_open_tag
+        value: 1             
+    - name: Update PHP.INI default_socket_timeout           
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: default_socket_timeout
+        value: 60        
+    - name: Update PHP.INI max_input_vars           
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: max_input_vars
+        value: 10000          
+    - name: Update PHP.INI html_errors           
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: html_errors
+        value: 0          
+    - name: Update PHP.INI post_max_size           
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: post_max_size
+        value: 201M          
+    - name: Update PHP.INI upload_max_filesize           
+      ini_file:
+        path: /etc/php.ini
+        section: PHP
+        option: upload_max_filesize
+        value: 200M   
+    - name: Update PHP.INI session.gc_maxlifetime
+      ini_file:
+        path: /etc/php.ini
+        section: Session
+        option: session.gc_maxlifetime
+        value: 2400        
+    - name: Update PHP.INI session.cookie_secure           
+      ini_file:
+        path: /etc/php.ini
+        section: Session
+        option: session.cookie_secure
+        value: 0      
+    - name: Update PHP.INI date.timezone           
+      ini_file:
+        path: /etc/php.ini
+        section: Date
+        option: date.timezone
+        value: 'America/Sao_Paulo'
+
+    - name: Include extensions memcache.so
+      ini_file:
+        path: /etc/php.d/40-memcache.ini
+        section: null
+        option: extension
+        value: memcache.so
+    - name: Include extensions gearman.so
+      ini_file:
+        path: /etc/php.d/40-gearman.ini
+        section: null
+        option: extension
+        value: gearman.so
+    - name: Include extensions igbinary.so
+      ini_file:
+        path: /etc/php.d/40-igbinary.ini
+        section: null
+        option: extension
+        value: igbinary.so
+    - name: Include extensions sodium.so
+      ini_file:
+        path: /etc/php.d/40-sodium.ini
+        section: null
+        option: extension
+        value: sodium.so
+    - name: Include extensions uploadprogress.so
+      ini_file:
+        path: /etc/php.d/40-uploadprogress.ini
+        section: null
+        option: extension
+        value: uploadprogress.so
+    - name: Include extensions mcrypt.so
+      ini_file:
+        path: /etc/php.d/40-mcrypt.ini
+        section: null
+        option: extension
+        value: mcrypt.so
+    - name: Include extensions timezonedb.so
+      ini_file:
+        path: /etc/php.d/40-timezonedb.ini
+        section: null
+        option: extension
+        value: timezonedb.so
+      
+    - name: Atualizar o pip
+      pip:
+        name: pip
+        state: latest
+        executable: pip3
+
+    - name: Instalar cryptography
+      pip:
+        name: cryptography
+        state: present
+        executable: pip3
+
+    - name: Ensure private key is present
+      community.crypto.openssl_privatekey:
+        path: /etc/pki/tls/private/localhost.key
+        size: 2048
+        mode: "0600"
+        type: RSA
+        
+    - name: Ensure self-signed cert is present
+      community.crypto.x509_certificate:
+        path: /etc/pki/tls/certs/localhost.crt
+        privatekey_path: /etc/pki/tls/private/localhost.key
+        provider: selfsigned
+        selfsigned_not_after: "+3650d" # this is the default
+        mode: "0644"        
+
+    - name: copy sei.conf
+      copy:
+        src: sei.conf
+        dest: /etc/httpd/conf.d/
+
+    - name: create directory /etc/httpd/ssl/sei/
+      file:
+        path: /etc/httpd/ssl/sei/
+        state: directory
+
+
+    - name: copy estrela.sei.mg.gov.br.key
+      copy:
+        src: estrela.sei.mg.gov.br.key
+        dest: /etc/httpd/ssl/sei/
+
+    - name: copy SectigoRSADomainValidationSecureServerCA.crt
+      copy:
+        src: SectigoRSADomainValidationSecureServerCA.crt
+        dest: /etc/httpd/ssl/sei/
+
+    - name: copy STAR_sei_mg_gov_br.crt
+      copy:
+        src: STAR_sei_mg_gov_br.crt
+        dest: /etc/httpd/ssl/sei/
+
+    - name: Ensure gearmand service is running
+      systemd:
+        name: gearmand
+        state: restarted
+        enabled: yes
+    - name: Ensure php-fpm service is running
+      systemd:
+        name: php-fpm
+        state: restarted
+        enabled: yes        
+    - name: Ensure Apache service is running
+      systemd:
+        name: httpd
+        state: restarted
+        enabled: yes  
+
+    - name: create directory /dados
+      file:
+        path: /dados
+        state: directory
+        mode: '0755'
+        owner: apache
+        group: apache
+
+    - name: Copy app files
+      git:
+        repo: 'https://sei-ansiblereporter:JP3p94C1-Z85GyaCR18L@git.prodemge.gov.br/prodemge/gpse.git'
+        dest: /tmp/gpse
+        clone: yes
+        depth: 1
+        update: yes
+        force: yes
+        version: master-r
+    - name: Copy App subdirectory to target location
+      copy:
+        src: /tmp/gpse/App/
+        dest: /opt/
+        remote_src: yes        
+    - name: Clean up cloned repository
+      file:
+        path: /tmp/gpse
+        state: absent
+
+    - name: Set directory permissions for /opt/sei
+      find:
+        paths: /opt/sei
+        file_type: directory
+      register: sei_directories
+
+    - name: Apply directory permissions for /opt/sei
+      file:
+        path: "{{ item.path }}"
+        mode: '2750'
+      loop: "{{ sei_directories.files }}"
+      when: sei_directories.matched > 0
+
+    - name: Set file permissions for /opt/sei
+      find:
+        paths: /opt/sei
+        file_type: file
+      register: sei_files
+
+    - name: Apply file permissions for /opt/sei
+      file:
+        path: "{{ item.path }}"
+        mode: '0640'
+      loop: "{{ sei_files.files }}"
+      when: sei_files.matched > 0
+
+    - name: Set temp directory permissions for /opt/sei/temp
+      find:
+        paths: /opt/sei/temp
+        file_type: directory
+      register: sei_temp_directories
+
+    - name: Apply temp directory permissions for /opt/sei/temp
+      file:
+        path: "{{ item.path }}"
+        mode: '2570'
+      loop: "{{ sei_temp_directories.files }}"
+      when: sei_temp_directories.matched > 0
+
+    - name: Set ownership for /opt/sip
+      file:
+        path: /opt/sip
+        owner: root
+        group: apache
+        recurse: yes
+
+    - name: Set directory permissions for /opt/sip
+      find:
+        paths: /opt/sip
+        file_type: directory
+      register: sip_directories
+
+    - name: Apply directory permissions for /opt/sip
+      file:
+        path: "{{ item.path }}"
+        mode: '2750'
+      loop: "{{ sip_directories.files }}"
+      when: sip_directories.matched > 0
+
+    - name: Set file permissions for /opt/sip
+      find:
+        paths: /opt/sip
+        file_type: file
+      register: sip_files
+
+    - name: Apply file permissions for /opt/sip
+      file:
+        path: "{{ item.path }}"
+        mode: '0640'
+      loop: "{{ sip_files.files }}"
+      when: sip_files.matched > 0
+
+    - name: Set temp directory permissions for /opt/sip/temp
+      find:
+        paths: /opt/sip/temp
+        file_type: directory
+      register: sip_temp_directories
+
+    - name: Apply temp directory permissions for /opt/sip/temp
+      file:
+        path: "{{ item.path }}"
+        mode: '2570'
+      loop: "{{ sip_temp_directories.files }}"
+      when: sip_temp_directories.matched > 0
+
+    - name: Set ownership for /opt/infra
+      file:
+        path: /opt/infra
+        owner: root
+        group: apache
+        recurse: yes
+
+    - name: Set directory permissions for /opt/infra
+      find:
+        paths: /opt/infra
+        file_type: directory
+      register: infra_directories
+
+    - name: Apply directory permissions for /opt/infra
+      file:
+        path: "{{ item.path }}"
+        mode: '2750'
+      loop: "{{ infra_directories.files }}"
+      when: infra_directories.matched > 0
+
+    - name: Set file permissions for /opt/infra
+      find:
+        paths: /opt/infra
+        file_type: file
+      register: infra_files
+
+    - name: Apply file permissions for /opt/infra
+      file:
+        path: "{{ item.path }}"
+        mode: '0640'
+      loop: "{{ infra_files.files }}"
+      when: infra_files.matched > 0   
+
+    - name: Add cron job to clean /opt/sei/temp
+      cron:
+        name: "Clean SEI temp directory"
+        minute: "00"
+        hour: "01"
+        day: "*"
+        month: "*"
+        weekday: "*"
+        user: "root"
+        job: "rm -rf /opt/sei/temp/*"
+
+    - name: Add cron job to clean /opt/sip/temp
+      cron:
+        name: "Clean SIP temp directory"
+        minute: "00"
+        hour: "01"
+        day: "*"
+        month: "*"
+        weekday: "*"
+        user: "root"
+        job: "rm -rf /opt/sip/temp/*"
+
+    - name: Cron schedule SEI Tarefa
+      cron:
+        name: "Cron schedule SEI Tarefa"
+        minute: "*"
+        hour: "*"
+        day: "*"
+        month: "*"
+        weekday: "*"
+        user: "root"
+        job: "/usr/bin/php -c /etc/php.ini /opt/sei/scripts/AgendamentoTarefaSEI.php"
+
+    - name: Obter o IP da máquina
+      shell: hostname -I
+      register: ip_address
+
+    - name: Adicionar entrada no arquivo hosts
+      lineinfile:
+        path: /etc/hosts
+        line: "{{ ip_address.stdout }}  URL.sei.mg.gov.br"
+        state: present
+        insertafter: '^#'
+
+    - name: Instalar dependências para wkhtmltopdf
+      yum:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - fontconfig
+        - libXext
+        - libXrender
+        - libjpeg
+
+    - name: Baixar o pacote wkhtmltopdf
+      get_url:
+        url: https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6-1/wkhtmltox-0.12.6-1.centos8.x86_64.rpm
+        dest: /tmp/wkhtmltox.rpm
+
+    - name: Instalar o pacote wkhtmltopdf (desativando verificação GPG)
+      yum:
+        name: /tmp/wkhtmltox.rpm
+        state: present
+        disable_gpg_check: yes
+
+    - name: Remover o pacote RPM baixado
+      file:
+        path: /tmp/wkhtmltox.rpm
+        state: absent
